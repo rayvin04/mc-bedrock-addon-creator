@@ -1,0 +1,3 @@
+interface:
+  display_name: "MC Bedrock Add-on Auditor"
+  short_description: "Audit any MC Bedrock add-on for achievement safety and quality"
