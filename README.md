@@ -9,6 +9,12 @@
 </p>
 
 <p align="center">
+  <a href="https://github.com/rayvin04/mc-bedrock-addon-creator/actions/workflows/validate.yml">
+    <img src="https://github.com/rayvin04/mc-bedrock-addon-creator/actions/workflows/validate.yml/badge.svg" alt="Validate Skills CI" />
+  </a>
+</p>
+
+<p align="center">
   <img src="https://img.shields.io/badge/Edition-Minecraft%20Bedrock-10b981?style=for-the-badge" alt="Minecraft Bedrock" />
   <img src="https://img.shields.io/badge/Achievements-100%25%20Friendly-f59e0b?style=for-the-badge" alt="Achievement Friendly" />
   <img src="https://img.shields.io/badge/Experimental%20Toggles-None%20Required-38bdf8?style=for-the-badge" alt="No Experiments" />
@@ -96,6 +102,39 @@ You can also invoke any companion skill explicitly when you only want one step:
 - Auditing downloaded or legacy Behavior/Resource Packs for missing `"product_type": "addon"`, `-beta` dependencies, or `player.json` conflicts.
 - Standardizing folder layout (`camelCase` projects/scripts, lowercase `snake_case` Bedrock JSON IDs), CurseForge documentation, and `.mcaddon` releases across a team or multiple AI agents.
 - Modernizing abandoned experimental add-on concepts via ethical, clean-room reimplementation with transparent creator credit.
+
+---
+
+## Example Walkthroughs
+
+### 1. Interrogative Planning on a Vague Prompt
+> **User:** *"Make a cool fire sword add-on for Bedrock."*
+>
+> **Agent (Stage 1 — Plan):** Instead of guessing and dumping generic files, the agent pauses and asks focused questions with recommended defaults:
+> - **Trigger & Effect:** Should it ignite targets on hit (like Fire Aspect), shoot a fireball on right-click with a cooldown, or both? *(Recommended: ignite on hit + right-click flame dash on 8s cooldown)*
+> - **Survival Recipe & Balance:** Mid-game (iron + blaze powder) or late-game (diamond + magma cream)?
+> - **Identity:** What lowercase `namespace` (e.g., `embercraft`), `camelCase` folder (`emberBlade`), and author name should we use?
+
+### 2. `[ACHIEVEMENT-BLOCKER]` Gate in Action
+> **User:** *"Send a Discord webhook whenever a player finds diamonds."*
+>
+> **Agent (Stage 1 — Achievement-Safety Gate):**
+> ```text
+> [ACHIEVEMENT-BLOCKER]
+> Feature: Outbound HTTP Discord webhook from inside Minecraft Bedrock
+> Reason: Requires @minecraft/server-net (dedicated-server/experimental Beta APIs), which disables Achievements.
+> Impact: Implementing this as requested will disable Minecraft Bedrock achievements on the world.
+> Achievement-Safe Alternatives:
+>   1. Broadcast an in-world server announcement + custom sound/particle celebration using stable @minecraft/server.
+>   2. Store diamond milestones in dynamic properties and display a Survival leaderboard via stable @minecraft/server-ui.
+> Action Required: Choose an achievement-safe alternative to proceed, or re-scope this feature.
+> ```
+
+---
+
+## Contributing
+
+Contributions are welcome! See [CONTRIBUTING.md](CONTRIBUTING.md) for our non-negotiable standards, local test commands, and pull request checklist.
 
 ---
 

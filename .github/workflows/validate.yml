@@ -1,0 +1,99 @@
+name: Validate Skills
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Validate SKILL.md structure and frontmatter
+        run: |
+          python3 - <<'EOF'
+          import re
+          import sys
+          from pathlib import Path
+
+          skills_dir = Path("skills")
+          expected = [
+              "mc-bedrock-addon-creator",
+              "mc-bedrock-addon-plan",
+              "mc-bedrock-addon-audit",
+              "mc-bedrock-addon-rebuild",
+          ]
+          errors = []
+
+          for name in expected:
+              skill_file = skills_dir / name / "SKILL.md"
+              if not skill_file.is_file():
+                  errors.append(f"Missing {skill_file}")
+                  continue
+              text = skill_file.read_text(encoding="utf-8").replace("\r\n", "\n")
+              match = re.match(r"^---\n(.*?)\n---\n", text, re.DOTALL)
+              if not match:
+                  errors.append(f"{skill_file}: Missing YAML frontmatter")
+                  continue
+              fm = match.group(1)
+              name_m = re.search(r"^name:\s*(.+)$", fm, re.MULTILINE)
+              desc_m = re.search(r"^description:\s*(.+)$", fm, re.MULTILINE)
+              if not name_m or name_m.group(1).strip() != name:
+                  errors.append(f"{skill_file}: frontmatter name must match folder '{name}'")
+              if not desc_m:
+                  errors.append(f"{skill_file}: missing description")
+              else:
+                  desc = desc_m.group(1).strip()
+                  if "<" in desc or ">" in desc:
+                      errors.append(f"{skill_file}: description cannot contain angle brackets")
+                  if len(desc) > 1024:
+                      errors.append(f"{skill_file}: description exceeds 1024 chars")
+              if "[TODO" in text:
+                  errors.append(f"{skill_file}: contains unfinished [TODO] placeholder")
+
+          if errors:
+              for err in errors:
+                  print(f"[ERROR] {err}")
+              sys.exit(1)
+          print(f"[OK] All {len(expected)} skills passed frontmatter & structure validation.")
+          EOF
+
+      - name: Smoke-test Python helper scripts
+        run: |
+          python3 -m py_compile \
+            skills/mc-bedrock-addon-creator/scripts/scaffold_addon.py \
+            skills/mc-bedrock-addon-creator/scripts/validate_and_package.py
+
+          TMP_DIR=$(mktemp -d)
+          trap 'rm -rf "$TMP_DIR"' EXIT
+
+          python3 skills/mc-bedrock-addon-creator/scripts/scaffold_addon.py \
+            sampleLantern \
+            --name "Copper Lantern" \
+            --namespace testpack \
+            --author "CI Bot" \
+            --with-scripts \
+            --output-dir "$TMP_DIR"
+
+          python3 skills/mc-bedrock-addon-creator/scripts/validate_and_package.py \
+            "$TMP_DIR/sampleLantern"
+
+          test -f "$TMP_DIR/sampleLantern/dist/sampleLantern.mcaddon"
+
+          mkdir -p "$TMP_DIR/sampleLantern/BP/entities"
+          echo "{}" > "$TMP_DIR/sampleLantern/BP/entities/player.json"
+
+          if python3 skills/mc-bedrock-addon-creator/scripts/validate_and_package.py \
+            "$TMP_DIR/sampleLantern" --no-package; then
+            echo "[ERROR] Validator should have failed on player.json override"
+            exit 1
+          fi
+          echo "[OK] Helper script smoke tests passed (positive & negative)."
