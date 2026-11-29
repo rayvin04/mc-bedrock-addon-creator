@@ -9,12 +9,6 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/rayvin04/mc-bedrock-addon-creator/actions/workflows/validate.yml">
-    <img src="https://github.com/rayvin04/mc-bedrock-addon-creator/actions/workflows/validate.yml/badge.svg" alt="Validate Skills CI" />
-  </a>
-</p>
-
-<p align="center">
   <img src="https://img.shields.io/badge/Edition-Minecraft%20Bedrock-10b981?style=for-the-badge" alt="Minecraft Bedrock" />
   <img src="https://img.shields.io/badge/Achievements-100%25%20Friendly-f59e0b?style=for-the-badge" alt="Achievement Friendly" />
   <img src="https://img.shields.io/badge/Experimental%20Toggles-None%20Required-38bdf8?style=for-the-badge" alt="No Experiments" />

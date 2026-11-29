@@ -20,7 +20,6 @@ Every change to this repository must preserve these five rules:
    python skills/mc-bedrock-addon-creator/scripts/scaffold_addon.py testPack --name "Test Pack" --namespace testpack --author "Tester" --with-scripts --output-dir /tmp
    python skills/mc-bedrock-addon-creator/scripts/validate_and_package.py /tmp/testPack
    ```
-3. **Verify GitHub Actions CI passes:** Every PR runs `.github/workflows/validate.yml` to check `SKILL.md` frontmatter and run positive/negative script smoke tests.
 
 ## Pull Request Checklist
 
