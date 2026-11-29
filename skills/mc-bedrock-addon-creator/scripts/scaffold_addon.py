@@ -245,11 +245,7 @@ def main() -> int:
                 "product_type": "addon",
             },
         }
-        if include_bp:
-            rp_manifest["dependencies"] = [
-                {"uuid": bp_header_uuid, "version": pack_version}
-            ]
-
+        # One-way dependency rule: BP depends on RP, never RP -> BP (avoids circular dependency hang).
         write_json(addon_dir / "RP" / "manifest.json", rp_manifest)
         write_json(addon_dir / "RP" / "texts" / "languages.json", ["en_US"])
 

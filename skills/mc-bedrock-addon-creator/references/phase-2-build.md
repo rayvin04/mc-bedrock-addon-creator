@@ -45,7 +45,7 @@ python .agents/skills/mc-bedrock-addon-creator/scripts/scaffold_addon.py <addonF
 
 If Python is unavailable, create the manifests manually following these invariants:
 - Generate **fresh, unique UUIDv4s** for every `header.uuid` and `modules[].uuid`.
-- Link `BP` -> `RP` (and optionally `RP` -> `BP`) in `dependencies` using matching UUID and `version`.
+- Link `BP` -> `RP` **one-way only** in `BP/manifest.json` `dependencies` using matching UUID and `version` (never add `RP` -> `BP`, which creates a circular dependency hang in Bedrock).
 - Include `"metadata": { "product_type": "addon", "authors": ["<Author>"] }` in **both** `BP/manifest.json` and `RP/manifest.json`.
 - Never add `-beta` to any script dependency version.
 

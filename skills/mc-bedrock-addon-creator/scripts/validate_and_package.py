@@ -274,8 +274,36 @@ def main() -> int:
         return 1
 
     seen_uuids: dict[str, str] = {}
+    pack_deps: dict[str, set[str]] = {}
+    pack_labels: dict[str, str] = {}
+
     for pack in packs:
         audit_pack(pack, root, seen_uuids, report)
+        try:
+            m = json.loads((pack / "manifest.json").read_text(encoding="utf-8"))
+            h_uuid = str(m.get("header", {}).get("uuid", "")).lower()
+            if h_uuid:
+                pack_labels[h_uuid] = str(pack.relative_to(root) if pack != root else ".")
+                pack_deps[h_uuid] = {
+                    str(d.get("uuid", "")).lower()
+                    for d in m.get("dependencies", [])
+                    if isinstance(d, dict) and d.get("uuid")
+                }
+        except Exception:
+            pass
+
+    # Detect circular BP <-> RP manifest dependencies
+    reported_cycles: set[tuple[str, str]] = set()
+    for a, deps_a in pack_deps.items():
+        for b in deps_a:
+            if a in pack_deps.get(b, set()):
+                pair = tuple(sorted((a, b)))
+                if pair not in reported_cycles:
+                    reported_cycles.add(pair)
+                    report.add_critical(
+                        f"Circular manifest dependency detected between {pack_labels.get(a, a)} and "
+                        f"{pack_labels.get(b, b)}: only BP should depend on RP (remove RP -> BP dependency)."
+                    )
 
     audit_docs(root, report)
     report.print_summary()
